@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#1a1238" />
+    <!-- Internal ERP and private customer links: never indexed, and links never leak in the Referer header. -->
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Apexaora ERP</title>
+    <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link
+      rel="preload"
+      href="/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <!--
+      Splash shown before any JavaScript runs. React replaces the contents of #root on its first render; the same
+      look is drawn by AppSplash while the app frame loads, so there is no visible jump between the two.
+    -->
+    <script src="/boot-theme.js"></script>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #0b0918;
+      }
+      html[data-boot-theme='light'],
+      html[data-boot-theme='light'] body {
+        background: #f5f4f8;
+      }
+      .boot-splash {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 24px;
+        background: inherit;
+      }
+      .boot-splash img {
+        width: 160px;
+        height: 64px;
+        object-fit: contain;
+      }
+      .boot-splash .track {
+        width: 160px;
+        height: 3px;
+        border-radius: 999px;
+        overflow: hidden;
+        background: rgb(255 255 255 / 0.09);
+      }
+      html[data-boot-theme='light'] .boot-splash .track {
+        background: #e1dfe9;
+      }
+      .boot-splash .bar {
+        width: 40%;
+        height: 100%;
+        border-radius: 999px;
+        background: #e9bc68;
+        animation: boot-slide 1.1s ease-in-out infinite;
+      }
+      html[data-boot-theme='light'] .boot-splash .bar {
+        background: #7e22ce;
+      }
+      @keyframes boot-slide {
+        0% {
+          transform: translateX(-100%);
+        }
+        100% {
+          transform: translateX(250%);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot-splash .bar {
+          animation: none;
+          width: 100%;
+          opacity: 0.6;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div class="boot-splash" role="status" aria-label="Loading">
+        <img src="/brand-mark.webp" alt="Apexaora ERP" />
+        <div class="track"><div class="bar"></div></div>
+      </div>
+    </div>
+    <script type="module" src="/src/index.tsx"></script>
+  </body>
+</html>

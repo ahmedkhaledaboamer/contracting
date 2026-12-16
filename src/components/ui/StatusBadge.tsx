@@ -1,0 +1,100 @@
+import { useTranslation } from 'react-i18next';
+import { Badge, type Tone } from './Badge';
+
+const toneByStatus: Record<string, Tone> = {
+  vip: 'violet',
+  active: 'success',
+  prospect: 'info',
+  inactive: 'neutral',
+  onTrack: 'success',
+  atRisk: 'warning',
+  delayed: 'danger',
+  done: 'success',
+  blocked: 'danger',
+  pending: 'neutral',
+  draft: 'neutral',
+  submitted: 'info',
+  reviewed: 'info',
+  approved: 'success',
+  rejected: 'danger',
+  expired: 'warning',
+  paid: 'success',
+  partial: 'warning',
+  overdue: 'danger',
+  sent: 'info',
+  open: 'warning',
+  inProgress: 'info',
+  resolved: 'success',
+  closed: 'neutral',
+  low: 'neutral',
+  medium: 'info',
+  high: 'warning',
+  critical: 'danger',
+  planning: 'info',
+  valid: 'success',
+  expiring: 'warning',
+  scheduled: 'info',
+  available: 'success',
+  assigned: 'info',
+  recorded: 'success',
+  late: 'warning',
+  absent: 'danger',
+  present: 'success',
+  leave: 'info',
+  execution: 'primary',
+  testing: 'violet',
+  handover: 'warning',
+  completed: 'success',
+  onHold: 'neutral',
+  rfq: 'info',
+  ordered: 'info',
+  awarded: 'success',
+  posted: 'success',
+  pendingApproval: 'warning',
+  inProcurement: 'info',
+  reserved: 'info',
+  cancelled: 'neutral',
+  disputed: 'warning',
+  reversed: 'neutral',
+  issued: 'info',
+  partlyIssued: 'warning',
+  substituted: 'violet',
+  merged: 'neutral',
+  bounced: 'danger',
+  urgent: 'danger',
+  normal: 'neutral',
+  quarantine: 'warning',
+  accepted: 'success',
+  matched: 'success',
+  exception: 'danger',
+  received: 'info',
+  allocated: 'success',
+  delivered: 'success',
+  lowStock: 'danger',
+  inStock: 'success',
+  readyForTechnical: 'info',
+  ready: 'success',
+  verified: 'success',
+  failed: 'danger',
+  refunded: 'neutral',
+  signed: 'success',
+  quoted: 'info',
+  converted: 'success',
+  signaturePending: 'warning',
+  notSigned: 'neutral',
+  used: 'success',
+  revoked: 'neutral'
+};
+
+/**
+ * Consistent coloured badge for every status in the system. `label` replaces the shared `status.*` text, for a module
+ * that keeps its own status names (for example `contracting.status.*`).
+ */
+export function StatusBadge({ status, tone, label }: { status: string; tone?: Tone; label?: string }) {
+  const { t } = useTranslation();
+  return (
+    <Badge tone={tone ?? toneByStatus[status] ?? 'neutral'} dot>
+      {label ?? t(`status.${status}`)}
+    </Badge>
+  );
+}
