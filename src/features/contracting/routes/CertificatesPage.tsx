@@ -102,7 +102,7 @@ export function CertificatesPage() {
       },
       {
         label: t('contracting.ipc.tiles.toInvoice'),
-        value: f.money(sum(toInvoice, (c) => c.certifiedNet ?? 0)),
+        value: f.money(sum(toInvoice, (c) => c.uninvoiced)),
         sub: t('contracting.ipc.tiles.count', { n: f.number(toInvoice.length) })
       },
       {
