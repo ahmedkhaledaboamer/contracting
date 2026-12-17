@@ -1,5 +1,6 @@
 # T-56: what must pass before a change is merged. Make every job required in the repository's branch protection.
 # Every step is an npm script, so another CI service can run the same list.
+# The repository holds two apps, each with its own lockfile: the ERP in erp/ and the public website in website/.
 name: CI
 
 on:
@@ -15,15 +16,20 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # The ERP (erp/).
   checks:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: erp
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
+          cache-dependency-path: erp/package-lock.json
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
@@ -31,10 +37,34 @@ jobs:
       - run: npm run check:test-imports
       - run: npm test
       - run: npm run build
-      # The packages the app ships; the known development-only reports are in TECH_DEBT.md.
+      # The packages the app ships; the known development-only reports are in erp/TECH_DEBT.md.
       - run: npm audit --omit=dev
 
-  # The public website (website/), a separate Next.js app with its own lockfile.
+  # The ERP's browser tests (erp/e2e).
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: erp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: erp/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chrome
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: erp/playwright-report
+          retention-days: 7
+
+  # The public website (website/).
   website:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -52,22 +82,3 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run build
-
-  e2e:
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps chrome
-      - run: npm run test:e2e
-      - uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: playwright-report
-          path: playwright-report
-          retention-days: 7

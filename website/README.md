@@ -12,7 +12,7 @@ Enquiries from the contact form are sent as JSON to a webhook of your choice, su
 
 ## Run it
 
-Node.js 20.9 or later. The site lives in the `website/` folder of the ERP's repository, so run every command from this folder.
+Node.js 20.9 or later. The site is the `website/` folder of the repository; the ERP is next to it in `erp/`. Run every command from `website/`.
 
 ```bash
 cd website
@@ -149,4 +149,4 @@ public/brand/     logo files
 
 The site needs a Node.js server, for the language redirect and the enquiry form; it cannot be exported as plain files. Any host that runs Next.js will do, for example Vercel, or a server with `npm run build` and `npm start` behind a reverse proxy. Set the variables from [Settings](#settings) on the host before building.
 
-On Vercel, import the repository as a new project and set its **Root Directory** to `website`. The ERP is a separate Vercel project on the same repository, with the root directory left as it is. `next.config.ts` pins the site's root to this folder (`turbopack.root`), because the ERP's lockfile one level up would otherwise be taken for it.
+On Vercel, import the repository as a new project and set its **Root Directory** to `website`. The ERP is a separate Vercel project on the same repository, with the root directory `erp`. `next.config.ts` pins the site's root to this folder (`turbopack.root`), so that a lockfile in a folder above it is never taken for the root.

@@ -1,1 +1,2 @@
+cd erp
 npx lint-staged

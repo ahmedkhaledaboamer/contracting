@@ -15,7 +15,7 @@
     "test:e2e": "playwright test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "prepare": "husky",
+    "prepare": "cd .. && husky erp/.husky",
     "check:i18n": "node scripts/check-i18n.mjs",
     "knip": "knip",
     "check:test-imports": "node scripts/check-test-imports.mjs",

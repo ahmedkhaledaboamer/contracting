@@ -5,5 +5,3 @@ playwright-report
 test-results
 package-lock.json
 docs/permissions-matrix.md
-# The public website has its own tools (website/package.json).
-website

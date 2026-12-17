@@ -1,8 +1,8 @@
 import path from 'node:path';
 import type { NextConfig } from 'next';
 
-// The site lives in website/ of the same repository as the ERP, which has its own package-lock.json one level up.
-// Pin the root to this folder, or Next.js takes the ERP's folder for it.
+// The site is the website/ folder of a repository that holds other apps too. Pin the root to this folder, so that
+// Next.js never takes a folder above it (one with another lockfile) for the project's root.
 const root = path.resolve(import.meta.dirname);
 
 const nextConfig: NextConfig = {
