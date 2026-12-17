@@ -1,4 +1,4 @@
-# T-56: what must pass before a change is merged. Make both jobs required in the repository's branch protection.
+# T-56: what must pass before a change is merged. Make every job required in the repository's branch protection.
 # Every step is an npm script, so another CI service can run the same list.
 name: CI
 
@@ -33,6 +33,25 @@ jobs:
       - run: npm run build
       # The packages the app ships; the known development-only reports are in TECH_DEBT.md.
       - run: npm audit --omit=dev
+
+  # The public website (website/), a separate Next.js app with its own lockfile.
+  website:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
 
   e2e:
     runs-on: ubuntu-latest

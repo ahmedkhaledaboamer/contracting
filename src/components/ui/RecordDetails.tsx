@@ -18,7 +18,7 @@ export interface RecordLink {
 interface RecordDetailsProps {
   open: boolean;
   onClose: () => void;
-  /** Record code and name, e.g. "PO-018 · Gulf Smart Devices". */
+  /** Record code and name, e.g. "PO-018 · Gulf Steel Trading". */
   title: ReactNode;
   /** Status badge or a short line under the title. */
   subtitle?: ReactNode;

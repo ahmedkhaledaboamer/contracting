@@ -1,0 +1,583 @@
+@import 'tailwindcss';
+
+/* Light is the default; the theme switch sets or removes `dark` on <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-surface: var(--surface);
+  --color-surface-strong: var(--surface-strong);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-2: var(--brand-2);
+  --color-brand-2-ink: var(--brand-2-ink);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-success: var(--success);
+
+  --font-sans: var(--font-body);
+  --font-display: var(--font-heading);
+
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-marquee-rtl: marquee-rtl 40s linear infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-rise: rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-hero-zoom: hero-zoom 2.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/*
+ * Font order per language. Each next/font family falls back to a local Arial that has Arabic glyphs, so Arabic text
+ * would be drawn in Arial if the Latin family came first: on Arabic pages (and Arabic snippets) the Arabic family leads.
+ */
+:root {
+  --font-body: var(--font-inter), var(--font-plex-arabic), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-readex), var(--font-plex-arabic), ui-sans-serif, system-ui, sans-serif;
+}
+[lang='ar'] {
+  --font-body: var(--font-plex-arabic), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-body);
+}
+
+/* Brand: deep night, purple → blue (the infinity loop) and gold (the arc and CONTRACTING). */
+:root {
+  --bg: #f6f5fb;
+  --bg-elevated: #ffffff;
+  --surface: rgb(255 255 255 / 0.72);
+  --surface-strong: #ffffff;
+  --line: rgb(21 17 43 / 0.09);
+  --line-strong: rgb(21 17 43 / 0.16);
+  --fg: #15112b;
+  --fg-muted: #45405c;
+  --fg-subtle: #5f5a77;
+  --brand: #7e22ce;
+  --brand-ink: #6b21a8;
+  --brand-2: #1d4ed8;
+  --brand-2-ink: #1d4ed8;
+  --gold: #8a5f14;
+  --gold-soft: #d9a74e;
+  --success: #15803d;
+  --glow-a: rgb(126 34 206 / 0.18);
+  --glow-b: rgb(29 78 216 / 0.14);
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #07060f;
+  --bg-elevated: #0e0b1d;
+  --surface: rgb(255 255 255 / 0.04);
+  --surface-strong: rgb(255 255 255 / 0.07);
+  --line: rgb(255 255 255 / 0.08);
+  --line-strong: rgb(255 255 255 / 0.16);
+  --fg: #f4f2fb;
+  --fg-muted: #c3bdda;
+  --fg-subtle: #9a94b6;
+  --brand: #9333ea;
+  --brand-ink: #c9a4ff;
+  --brand-2: #2563eb;
+  --brand-2-ink: #93b8ff;
+  --gold: #e9bc68;
+  --gold-soft: #f2d08f;
+  --success: #4ade80;
+  --glow-a: rgb(147 51 234 / 0.28);
+  --glow-b: rgb(37 99 235 / 0.22);
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    text-rendering: optimizeLegibility;
+  }
+
+  /* The page stays put while a dialog is open. */
+  body:has(dialog[open]) {
+    overflow: hidden;
+  }
+
+  /* Sections land below the fixed header. */
+  section[id] {
+    scroll-margin-top: 5rem;
+  }
+
+  ::selection {
+    background: rgb(147 51 234 / 0.35);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand-ink);
+    outline-offset: 3px;
+    border-radius: 8px;
+  }
+}
+
+@layer components {
+  .container-x {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 80rem;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 640px) {
+    .container-x {
+      padding-inline: 2rem;
+    }
+  }
+
+  .glass {
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+  /*
+   * The frosted blur only where it is cheap: computers with a mouse. On phones it costs the graphics chip work on every
+   * frame of a scroll, for a difference that does not show over the page's plain background.
+   * Only the standard property: the build adds -webkit- for Safari (writing both made it keep only the prefix).
+   */
+  @media (hover: hover) and (pointer: fine) {
+    .glass {
+      backdrop-filter: blur(18px) saturate(140%);
+    }
+  }
+
+  /* A live dot with a ring that grows and fades: transform and opacity only, so the compositor draws it. */
+  .animate-pulse-dot {
+    position: relative;
+  }
+  .animate-pulse-dot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: inherit;
+    animation: pulse-ring 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+
+  /* Gradient text: purple → blue, the colours of the infinity loop. */
+  .text-gradient {
+    background: linear-gradient(100deg, var(--brand-ink) 10%, var(--brand-2-ink) 90%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .text-gold-gradient {
+    background: linear-gradient(100deg, var(--gold) 0%, var(--gold-soft) 55%, var(--gold) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /*
+   * Hero: the photo fades into the page behind the text. Phones: the photo sits on top and fades out at its bottom.
+   * Wider: it fills the hero and fades out towards the text side, which follows the reading direction.
+   */
+  .hero-wash {
+    --wash-dir: to right;
+    background:
+      linear-gradient(to bottom, color-mix(in oklab, var(--bg) 70%, transparent), transparent 7rem),
+      linear-gradient(to top, var(--bg) 4%, color-mix(in oklab, var(--bg) 60%, transparent) 30%, transparent 60%);
+  }
+  [dir='rtl'] .hero-wash {
+    --wash-dir: to left;
+  }
+  @media (min-width: 64rem) {
+    .hero-wash {
+      background:
+        linear-gradient(to bottom, color-mix(in oklab, var(--bg) 70%, transparent), transparent 8rem),
+        linear-gradient(to top, var(--bg), transparent 10rem),
+        linear-gradient(
+          var(--wash-dir),
+          var(--bg) calc(50% + 1rem),
+          color-mix(in oklab, var(--bg) 72%, transparent) calc(50% + 10rem),
+          transparent calc(50% + 24rem)
+        );
+    }
+  }
+
+  /* A 1px gradient border drawn by a masked pseudo-element. */
+  .ring-gradient {
+    position: relative;
+    isolation: isolate;
+  }
+  .ring-gradient::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      140deg,
+      rgb(201 164 255 / 0.55),
+      rgb(147 184 255 / 0.25) 40%,
+      transparent 60%,
+      rgb(233 188 104 / 0.45)
+    );
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  /* A soft light that follows the pointer (--mx / --my are set by the Spotlight component). */
+  .spotlight {
+    background: radial-gradient(
+      420px circle at var(--mx, 50%) var(--my, 0%),
+      rgb(147 51 234 / 0.14),
+      transparent 70%
+    );
+  }
+
+  .noise {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+    opacity: 0.035;
+    mix-blend-mode: overlay;
+  }
+
+  .skip-link {
+    position: absolute;
+    inset-inline-start: 1rem;
+    top: -4rem;
+    z-index: 100;
+    border-radius: 0.75rem;
+    background: var(--bg-elevated);
+    padding: 0.75rem 1rem;
+    font-weight: 600;
+    transition: top 0.2s;
+  }
+  .skip-link:focus {
+    top: 1rem;
+  }
+
+  /* The estimator's slider: the track fills from the start side (--p runs from 0 to 1). */
+  .range {
+    --p: 0.5;
+    appearance: none;
+    width: 100%;
+    height: 0.5rem;
+    border-radius: 999px;
+    cursor: pointer;
+    background:
+      linear-gradient(90deg, #7e22ce, #2563eb) left / calc(0.75rem + var(--p) * (100% - 1.5rem)) 100% no-repeat,
+      var(--line-strong);
+  }
+  [dir='rtl'] .range {
+    background:
+      linear-gradient(270deg, #7e22ce, #2563eb) right / calc(0.75rem + var(--p) * (100% - 1.5rem)) 100% no-repeat,
+      var(--line-strong);
+  }
+  .range::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 999px;
+    background: #fff;
+    border: 5px solid #7e22ce;
+    box-shadow: 0 4px 18px -2px rgb(147 51 234 / 0.7);
+    transition: transform 0.2s;
+  }
+  .range::-moz-range-thumb {
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 999px;
+    background: #fff;
+    border: 5px solid #7e22ce;
+    box-shadow: 0 4px 18px -2px rgb(147 51 234 / 0.7);
+  }
+  .range:active::-webkit-slider-thumb {
+    transform: scale(1.15);
+  }
+
+  /* The before & after slider: an invisible range input over the photos. A 2px thumb keeps the value where the
+     pointer is, so the visible handle follows the finger exactly. */
+  .compare-range {
+    appearance: none;
+    background: transparent;
+    cursor: ew-resize;
+    touch-action: pan-y;
+  }
+  .compare-range::-webkit-slider-thumb {
+    appearance: none;
+    width: 2px;
+    height: 100vh;
+  }
+  .compare-range::-moz-range-thumb {
+    width: 2px;
+    height: 100vh;
+    border: 0;
+    background: transparent;
+  }
+}
+
+/*
+ * Outside the layers on purpose: these switch states set by scripts (the preloader, Lenis) and must win over the
+ * Tailwind utilities, which sit in a later layer.
+ */
+
+/* Smooth scrolling: Lenis animates the scroll itself, so the browser must not smooth it a second time. */
+html.lenis {
+  scroll-behavior: auto;
+}
+
+/* Keep the scrollbar's room even while the preloader hides it, so the page does not jump sideways when it lifts. */
+html {
+  scrollbar-gutter: stable;
+}
+
+/* The scrollbar: a slim brand gradient that floats over any background. */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  border: 3.5px solid transparent;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #9333ea, #2563eb) padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  border-width: 2.5px;
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+/* Firefox has no ::-webkit-scrollbar: a thin bar in the brand purple. */
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--brand) 75%, transparent) transparent;
+  }
+}
+
+/* ---------- Preloader (see Preloader.tsx and src/lib/intro.ts) ---------- */
+
+/* While it is on screen the page stays still and the hero waits to make its entrance. */
+.is-loading body {
+  overflow: hidden;
+}
+.is-loading .animate-rise,
+.is-loading .animate-hero-zoom {
+  animation-play-state: paused;
+}
+
+.preloader {
+  --p: 0;
+  --curtain: cubic-bezier(0.76, 0, 0.24, 1);
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: none;
+}
+.is-loading .preloader,
+.is-leaving .preloader {
+  display: block;
+}
+.is-leaving .preloader {
+  pointer-events: none;
+}
+
+/* Two curtains: the page colour, and a brand gradient just behind it that follows it up a moment later. */
+.preloader-panel,
+.preloader-accent {
+  position: absolute;
+  inset: 0;
+  transition:
+    transform 1s var(--curtain) 0.3s,
+    border-radius 1s var(--curtain) 0.3s;
+}
+.preloader-accent {
+  background: linear-gradient(115deg, #7e22ce, #2563eb 70%, #e9bc68);
+  transition-delay: 0.44s;
+}
+.preloader-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background:
+    radial-gradient(40rem 30rem at 15% 10%, var(--glow-a), transparent 70%),
+    radial-gradient(36rem 28rem at 90% 85%, var(--glow-b), transparent 70%), var(--bg);
+}
+.is-leaving .preloader-panel,
+.is-leaving .preloader-accent {
+  transform: translateY(-100%);
+  border-bottom-left-radius: 50% 14vh;
+  border-bottom-right-radius: 50% 14vh;
+}
+
+.preloader-content,
+.preloader-footer,
+.preloader-track {
+  transition:
+    opacity 0.4s ease,
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.preloader-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.is-leaving .preloader-content,
+.is-leaving .preloader-footer,
+.is-leaving .preloader-track {
+  opacity: 0;
+  transform: translateY(-2rem);
+}
+
+.preloader-ring {
+  stroke-dashoffset: calc(100 - var(--p) * 100);
+}
+.preloader-mark {
+  animation: preloader-mark 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.preloader-letter {
+  display: inline-block;
+  animation: preloader-letter 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(0.25s + var(--i) * 0.055s);
+}
+.preloader-sub {
+  animation: preloader-fade 0.9s ease 0.8s both;
+}
+
+.preloader-footer {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.5rem 1.25rem 1.75rem;
+}
+@media (min-width: 640px) {
+  .preloader-footer {
+    padding: 2.5rem 3rem 2.75rem;
+  }
+}
+.preloader-track {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--line);
+}
+.preloader-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #9333ea, #2563eb, #e9bc68);
+  transform: scaleX(var(--p));
+  transform-origin: left;
+}
+[dir='rtl'] .preloader-bar {
+  background: linear-gradient(270deg, #9333ea, #2563eb, #e9bc68);
+  transform-origin: right;
+}
+
+@keyframes preloader-mark {
+  from {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+}
+@keyframes preloader-letter {
+  from {
+    opacity: 0;
+    transform: translateY(80%);
+  }
+}
+@keyframes preloader-fade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes marquee-rtl {
+  to {
+    transform: translateX(50%);
+  }
+}
+@keyframes hero-zoom {
+  from {
+    transform: scale(1.12);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+/* Transform and opacity only (no blur), so the compositor runs it without repainting the page each frame. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+}
+@keyframes pulse-ring {
+  from {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(4.2);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

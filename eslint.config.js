@@ -6,7 +6,8 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
 
 export default tseslint.config(
-  { ignores: ['dist', 'coverage', 'playwright-report', 'test-results'] },
+  // website/ is the public website, a separate Next.js app linted with its own config.
+  { ignores: ['dist', 'coverage', 'playwright-report', 'test-results', 'website'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   // Plain scripts the browser loads as they are (public/).

@@ -8,6 +8,17 @@ The app is a frontend only. Local development and browser tests run on in-memory
 
 The company operates in the UAE only: branches in Dubai (HQ) and Abu Dhabi, cities across the seven emirates (`src/config/cities.ts`), one invoicing entity with a UAE TRN (`src/config/company.ts`), 5% UAE VAT, and every amount in UAE dirham (AED, shown as د.إ in Arabic). There is no currency conversion.
 
+## This repository
+
+The repository holds two apps, each with its own `package.json`, lockfile and tools:
+
+| Folder      | App                                                                                     | Read                                     |
+| ----------- | --------------------------------------------------------------------------------------- | ---------------------------------------- |
+| `/`         | The ERP (this file): the dashboard staff sign in to. React and Vite.                    | this file                                |
+| `website/`  | The public website of Apexaora Contracting: services, projects, estimator, enquiries. Next.js. | [`website/README.md`](website/README.md) |
+
+Run `npm install` in each folder you work on. The ERP's lint, formatting and tests skip `website/`, and the website is checked by its own job in CI. On a host such as Vercel, make two projects from this repository: the ERP with the root directory `/`, and the website with the root directory `website`.
+
 ## Stack
 
 | Area        | Tools                                                      |
