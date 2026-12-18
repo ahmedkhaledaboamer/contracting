@@ -1811,7 +1811,10 @@ export const en = {
       submit: 'Sign in',
       forgot: 'Forgot password?',
       reveal: 'Show characters',
-      help: 'Need an account? Ask your system administrator.'
+      help: 'Need an account? Ask your system administrator.',
+      or: 'or',
+      demo: 'Enter the demo as CEO',
+      demoHint: 'One click, no password. Sample data only.'
     },
     brand: {
       title: 'One system for sales, projects, service and finance.',

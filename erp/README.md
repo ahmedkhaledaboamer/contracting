@@ -37,6 +37,8 @@ npm run dev
 
 The app opens at http://localhost:5173. Sign in with `ceo@demo.local` and password `Demo123!`. Every demo role has an account using `<roleId>@demo.local` (for example `accountant@demo.local`) with the same demo-only password.
 
+For a demo in one click, press **Enter the demo as CEO** under the sign-in button: it signs in as the CEO, with no password or 2FA. The button appears only with the mock API (`VITE_USE_MOCKS=true`, as in the Vercel build); it calls the same mock endpoint as "Preview as role" in the user menu (`/auth/demo/switch`), which a real backend does not have.
+
 ### Two-factor authentication
 
 Two-factor authentication (TOTP: RFC 6238, SHA-1, 6 digits, 30-second steps, one step of clock drift either way) is mandatory for the sensitive roles: CEO (`ceo`), General Manager (`gm`), Accountant (`accountant`), HR Manager (`hrManager`), System Administrator (`systemAdmin`) and Procurement Manager (`procurementManager`). The list lives in one place, `SENSITIVE_TWO_FACTOR_ROLES` in `src/features/security/twoFactorPolicy.ts`.

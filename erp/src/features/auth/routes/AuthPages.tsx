@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import { useForm } from '@tanstack/react-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
-import { EyeIcon, EyeOffIcon, LockIcon, MailIcon, MoonIcon, SunIcon } from 'lucide-react';
+import { EyeIcon, EyeOffIcon, LockIcon, MailIcon, MoonIcon, SunIcon, ZapIcon } from 'lucide-react';
 import { AuthBackdrop, AuthCardHeader, AuthFooter, AuthHighlights } from '../components/AuthBrandPanel';
 import { Button } from '../../../components/ui/Button';
 import { Field, Input } from '../../../components/ui/Input';
@@ -107,6 +107,7 @@ export function LoginPage() {
   const [verificationCode, setVerificationCode] = useState('');
   const [verifying, setVerifying] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [enteringDemo, setEnteringDemo] = useState(false);
   const [enrolment, setEnrolment] = useState<TwoFactorEnrolmentChallenge | null>(null);
   const [issued, setIssued] = useState<{ session?: AuthSession; resetToken?: string; recoveryCodes: string[] } | null>(
     null
@@ -114,6 +115,19 @@ export function LoginPage() {
   const enter = async (session: AuthSession) => {
     establishSession(session);
     await navigate({ to: search.redirect || '/' });
+  };
+  /**
+   * Demo build only (mock API): one click signs in as the CEO, who sees every department, with no password or 2FA.
+   * It uses the same mock endpoint as "Preview as role" in the user menu; a real backend has no such endpoint.
+   */
+  const enterDemo = () => {
+    setServerError('');
+    setEnteringDemo(true);
+    void authRepository
+      .demoSwitch({ role: 'ceo' })
+      .then(enter)
+      .catch((error) => setServerError(messageFor(t, error)))
+      .finally(() => setEnteringDemo(false));
   };
   const schema = z.object({ email: emailSchema, password: z.string().min(1, 'auth.errors.passwordRequired') });
   const form = useForm({
@@ -299,6 +313,26 @@ export function LoginPage() {
           <Button type="submit" variant="primary" className={authSubmit} loading={form.state.isSubmitting}>
             {t('auth.login.submit')}
           </Button>
+          {apiConfig.useMocks && (
+            <div className="space-y-2">
+              <div className="flex items-center gap-3 text-xs text-fg-subtle">
+                <span className="h-px flex-1 bg-line" aria-hidden="true" />
+                {t('auth.login.or')}
+                <span className="h-px flex-1 bg-line" aria-hidden="true" />
+              </div>
+              <Button
+                variant="soft"
+                className={cn(authInput, 'w-full font-semibold')}
+                icon={<ZapIcon aria-hidden="true" />}
+                loading={enteringDemo}
+                disabled={form.state.isSubmitting}
+                onClick={enterDemo}
+              >
+                {t('auth.login.demo')}
+              </Button>
+              <p className="text-center text-xs text-fg-subtle short:hidden">{t('auth.login.demoHint')}</p>
+            </div>
+          )}
           <p className="pt-1 text-center text-xs text-fg-subtle short:hidden">{t('auth.login.help')}</p>
         </form>
       )}
